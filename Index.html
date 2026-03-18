@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Duits 🔥">
+    <meta name="theme-color" content="#0a0a0b">
+    <title>Duits 🔥</title>
+
+    <!-- iOS icon (gegenereerd als SVG inline) -->
+    <link id="apple-icon" rel="apple-touch-icon">
+
+    <style>
+        :root { --fire-size: 15px; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a0a0b;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #lb-container { position: fixed; top: env(safe-area-inset-top, 20px); left: 20px; z-index: 1000; padding-top: 10px; }
+        #lb-btn { background: #1f1f23; border: 1px solid #38bdf8; color: #38bdf8; padding: 10px 15px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+        #lb-content { display: none; background: #161618; border: 1px solid #38bdf8; padding: 15px; border-radius: 15px; margin-top: 10px; font-size: 0.9rem; }
+
+        #fire-container { position: fixed; top: env(safe-area-inset-top, 20px); right: 20px; text-align: center; z-index: 100; pointer-events: none; padding-top: 10px; }
+        #fire-emoji { font-size: var(--fire-size); filter: drop-shadow(0 0 10px #ff4500); animation: flicker 0.8s infinite alternate; }
+        #streak-num { display: block; font-weight: 900; color: #ff8c00; font-size: 1.2rem; }
+        @keyframes flicker { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+        #app { background: #161618; border: 1px solid #2d2d30; padding: 28px 24px; border-radius: 35px; width: 92%; max-width: 450px; text-align: center; }
+        .q-card { background: #1f1f23; border: 2px solid #38bdf8; padding: 26px 20px; border-radius: 25px; margin-bottom: 18px; }
+        .q-text { font-size: 1.4rem; font-weight: 700; color: #f8fafc; }
+
+        .btn { background: #38bdf8; color: #0f172a; border: none; padding: 16px; margin: 6px 0; border-radius: 18px; cursor: pointer; font-size: 1.1rem; font-weight: 800; width: 100%; transition: 0.2s; touch-action: manipulation; }
+        .btn:active { background: #7dd3fc; transform: scale(0.97); }
+
+        .action-row { display: flex; gap: 10px; margin-top: 10px; }
+        .small-btn { flex: 1; padding: 14px; border-radius: 12px; font-size: 1.3rem; border: none; cursor: pointer; touch-action: manipulation; }
+        .h-btn { background: #eab308; }
+        .s-btn { background: #a855f7; color: white; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
+        .modal-content { background: #1f1f23; border: 2px solid #38bdf8; padding: 30px 24px; border-radius: 25px; width: 100%; max-width: 350px; text-align: center; position: relative; }
+        .close-x { position: absolute; top: 10px; right: 15px; font-size: 1.8rem; cursor: pointer; color: #6b6b6b; line-height: 1; }
+        .modal-text { font-size: 1.05rem; line-height: 1.6; color: #fde047; white-space: pre-line; }
+
+        /* Install banner */
+        #install-banner { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1f1f23; border: 1px solid #38bdf8; border-radius: 16px; padding: 14px 20px; display: none; align-items: center; gap: 12px; z-index: 3000; width: 88%; max-width: 400px; }
+        #install-banner span { font-size: 0.9rem; color: #cbd5e1; flex: 1; }
+        #install-banner button { background: #38bdf8; color: #0f172a; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        #install-dismiss { background: none; border: none; color: #6b6b6b; font-size: 1.4rem; padding: 0; cursor: pointer; }
+
+        .start-btn { background: #ff4500; color: white; font-size: 1.3rem; }
+        #feedback { font-weight: bold; height: 30px; margin: 8px 0; font-size: 1.2rem; }
+        .progress-cont { height: 6px; background: #2d2d30; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+        #bar { height: 100%; background: #38bdf8; width: 0%; transition: 0.4s; }
+
+        #minigame-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(10,10,11,0.98); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        #mg-area { position: relative; width: 280px; height: 280px; border: 3px dashed #38bdf8; border-radius: 20px; background: #1f1f23; overflow: hidden; }
+        #mg-target { position: absolute; width: 50px; height: 50px; background: #ff4500; border-radius: 50%; cursor: pointer; touch-action: manipulation; }
+    </style>
+</head>
+<body>
+
+<div id="lb-container">
+    <button id="lb-btn" onclick="toggleLB()">🏆 Stats</button>
+    <div id="lb-content">
+        Beste streak: <span id="high-score" style="color:#4ade80;">0</span><br>
+        Huidige streak: <span id="curr-streak" style="color:#4ade80;">0</span><br>
+        Totaal goed: <span id="total-good" style="color:#4ade80;">0</span>
+    </div>
+</div>
+
+<div id="fire-container">
+    <div id="fire-emoji"></div>
+    <span id="streak-num"></span>
+</div>
+
+<div id="modal-box" class="modal">
+    <div class="modal-content">
+        <span class="close-x" onclick="closeModal()">×</span>
+        <h2 id="modal-title">💡 Hint</h2>
+        <p id="modal-body" class="modal-text"></p>
+        <button class="btn" style="margin-top:15px;" onclick="closeModal()">OK!</button>
+    </div>
+</div>
+
+<div id="minigame-overlay">
+    <h2 style="color:#ff4500; margin:0;">🎯 STREAK BONUS!</h2>
+    <h3 id="mg-score" style="margin:0; color:#38bdf8;">0/3</h3>
+    <div id="mg-area"><div id="mg-target" onclick="hitTarget()"></div></div>
+    <p style="color:#6b6b6b; font-size:0.85rem; margin:0;">Tik de bal 3x aan!</p>
+</div>
+
+<!-- Install to home screen banner -->
+<div id="install-banner">
+    <span>📱 Voeg toe aan beginscherm voor de beste ervaring!</span>
+    <button id="install-btn">Installeer</button>
+    <button id="install-dismiss">×</button>
+</div>
+
+<div id="app">
+    <div style="font-size:0.8rem; color:#6b6b6b; margin-bottom:4px;">VOORTGANG: <span id="count-txt">0/1500</span></div>
+    <div class="progress-cont"><div id="bar"></div></div>
+
+    <div id="game">
+        <div class="q-card"><div class="q-text" id="q">Klaar voor de Duitse grind? 🚀</div></div>
+        <div id="opts">
+            <button class="btn start-btn" onclick="gen()">START DE GAME</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+</div>
+
+<script>
+    // ── PWA: manifest als blob ──────────────────────────────────────────────
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="100" fill="#0a0a0b"/>
+      <text y="320" x="256" text-anchor="middle" font-size="320" font-family="serif">🔥</text>
+      <text y="480" x="256" text-anchor="middle" font-size="100" font-family="sans-serif" fill="#38bdf8" font-weight="900">DE</text>
+    </svg>`;
+    const iconBlob = new Blob([iconSvg], {type: "image/svg+xml"});
+    const iconUrl  = URL.createObjectURL(iconBlob);
+    document.getElementById("apple-icon").href = iconUrl;
+
+    const manifest = {
+        name: "Duits Naamvallen 🔥",
+        short_name: "Duits 🔥",
+        description: "Leer Duitse naamvallen met een game",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0a0a0b",
+        theme_color: "#0a0a0b",
+        orientation: "portrait",
+        icons: [
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], {type: "application/manifest+json"});
+    const manifestUrl  = URL.createObjectURL(manifestBlob);
+    const link = document.createElement("link");
+    link.rel = "manifest"; link.href = manifestUrl;
+    document.head.appendChild(link);
+
+    // ── Service Worker (offline cache) ─────────────────────────────────────
+    const swCode = `
+        self.addEventListener('install', e => {
+            e.waitUntil(caches.open('duits-v1').then(c => c.add('/')));
+            self.skipWaiting();
+        });
+        self.addEventListener('fetch', e => {
+            e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+        });
+    `;
+    if ('serviceWorker' in navigator) {
+        const swBlob = new Blob([swCode], {type: "application/javascript"});
+        const swUrl  = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    // ── Install prompt (Android Chrome) ────────────────────────────────────
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById("install-banner").style.display = "flex";
+    });
+    document.getElementById("install-btn").onclick = async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById("install-banner").style.display = "none";
+    };
+    document.getElementById("install-dismiss").onclick = () => {
+        document.getElementById("install-banner").style.display = "none";
+    };
+
+    // ── Game Logic ─────────────────────────────────────────────────────────
+    const vz3 = ["mit", "aus", "bei", "nach", "seit", "von", "zu"];
+    const vz4 = ["für", "ohne", "durch", "gegen", "um"];
+    const p3  = {ich:"mir", du:"dir", er:"ihm", sie:"ihr", es:"ihm", wir:"uns", ihr:"euch"};
+    const p4  = {ich:"mich", du:"dich", er:"ihn", sie:"sie", es:"es", wir:"uns", ihr:"euch"};
+
+    const allDativ     = ["mir","dir","ihm","ihr","uns","euch"];
+    const allAkkusativ = ["mich","dich","ihn","sie","es","uns","euch"];
+    const allArtikels  = ["den","dem","der","die","das"];
+
+    let count = 0, streak = 0, mgHits = 0;
+    let highScore = parseInt(localStorage.getItem("duitsHighScore")) || 0;
+    document.getElementById("high-score").innerText = highScore;
+
+    let snapHint = "", snapAns = "";
+
+    function toggleLB() {
+        const lb = document.getElementById("lb-content");
+        lb.style.display = lb.style.display === "block" ? "none" : "block";
+    }
+
+    function openModal(title, text) {
+        document.getElementById("modal-title").innerText = title;
+        document.getElementById("modal-body").innerText = text;
+        document.getElementById("modal-box").style.display = "flex";
+    }
+    function closeModal() { document.getElementById("modal-box").style.display = "none"; }
+
+    function buildOptions(correct, pool) {
+        const opts = new Set([correct]);
+        const shuffled = pool.filter(o => o !== correct).sort(() => Math.random() - 0.5);
+        for (const o of shuffled) { if (opts.size >= 3) break; opts.add(o); }
+        return [...opts].sort(() => Math.random() - 0.5);
+    }
+
+    function gen() {
+        if (count >= 1500) { document.getElementById("game").innerHTML = "<h1>DUITSE LEGENDE! 🏆</h1>"; return; }
+        document.getElementById("feedback").innerText = "";
+
+        const r  = Math.random();
+        const pr = ["ich","du","er","sie","es","wir","ihr"][Math.floor(Math.random() * 7)];
+        let qT = "", correct = "", options = [], hint = "";
+
+        if (r < 0.4) {
+            const v = vz3[Math.floor(Math.random() * vz3.length)];
+            qT = `Ich bin <b>${v}</b> ... (${pr})`;
+            correct = p3[pr];
+            hint = `'${v}' gaat ALTIJD met de 3e naamval (Dativ).`;
+            options = buildOptions(correct, allDativ);
+        } else if (r < 0.7) {
+            const v = vz4[Math.floor(Math.random() * vz4.length)];
+            qT = `Das ist <b>${v}</b> ... (${pr})`;
+            correct = p4[pr];
+            hint = `'${v}' hoort bij DOFEGUB → altijd 4e naamval (Akkusativ).`;
+            options = buildOptions(correct, allAkkusativ);
+        } else {
+            qT = "Ich sehe ... (de) Hund (m).";
+            correct = "den";
+            hint = "Mannelijk lijdend voorwerp → 'de hond' wordt 'den' (vergelijkbaar met HEM).";
+            options = buildOptions(correct, allArtikels);
+        }
+
+        snapAns  = correct;
+        snapHint = hint;
+
+        document.getElementById("q").innerHTML = qT;
+        const div = document.getElementById("opts");
+        div.innerHTML = "";
+
+        options.forEach(opt => {
+            const b = document.createElement("button");
+            b.className = "btn";
+            b.innerText = opt;
+            b.onclick = () => check(opt);
+            div.appendChild(b);
+        });
+
+        const row = document.createElement("div");
+        row.className = "action-row";
+
+        const hBtn = document.createElement("button");
+        hBtn.className = "small-btn h-btn";
+        hBtn.innerText = "💡";
+        hBtn.onclick = (function(h) { return () => openModal("💡 Hint", h); })(snapHint);
+
+        const aBtn = document.createElement("button");
+        aBtn.className = "small-btn s-btn";
+        aBtn.innerText = "🔑";
+        aBtn.onclick = (function(a, h) { return () => openModal("🔑 Antwoord", "Het antwoord is: " + a + "\n\nWant: " + h); })(snapAns, snapHint);
+
+        row.appendChild(hBtn);
+        row.appendChild(aBtn);
+        div.appendChild(row);
+    }
+
+    function check(opt) {
+        const f = document.getElementById("feedback");
+        if (opt === snapAns) {
+            streak++; count++;
+            f.innerText = "Goed! 🔥"; f.style.color = "#4ade80";
+            if (streak > highScore) {
+                highScore = streak;
+                localStorage.setItem("duitsHighScore", highScore);
+            }
+            updateUI();
+            if (streak % 5 === 0) setTimeout(startMinigame, 600);
+            else setTimeout(gen, 600);
+        } else {
+            streak = 0;
+            f.innerText = `Fout! Het was: ${snapAns}`; f.style.color = "#f87171";
+            updateUI();
+            document.getElementById("opts").innerHTML = `<button class="btn start-btn" onclick="gen()">Volgende ➡️</button>`;
+            openModal("❌ Fout!", `Het juiste antwoord was: ${snapAns}\n\nUitleg: ${snapHint}`);
+        }
+    }
+
+    function updateUI() {
+        document.getElementById("high-score").innerText = highScore;
+        document.getElementById("curr-streak").innerText = streak;
+        document.getElementById("total-good").innerText = count;
+        const fire = document.getElementById("fire-emoji");
+        const streakText = document.getElementById("streak-num");
+        if (streak > 0) {
+            fire.innerText = "🔥"; streakText.innerText = streak;
+            document.documentElement.style.setProperty('--fire-size', Math.min(15 + streak * 1.5, 60) + 'px');
+        } else { fire.innerText = ""; streakText.innerText = ""; }
+        document.getElementById("count-txt").innerText = count + "/1500";
+        document.getElementById("bar").style.width = (count / 1500 * 100) + "%";
+    }
+
+    function startMinigame() {
+        document.getElementById("app").style.display = "none";
+        document.getElementById("minigame-overlay").style.display = "flex";
+        mgHits = 0; document.getElementById("mg-score").innerText = "0/3";
+        moveTarget();
+    }
+
+    function moveTarget() {
+        const t = document.getElementById("mg-target");
+        t.style.top  = Math.floor(Math.random() * 230) + "px";
+        t.style.left = Math.floor(Math.random() * 230) + "px";
+    }
+
+    function hitTarget() {
+        mgHits++;
+        document.getElementById("mg-score").innerText = mgHits + "/3";
+        if (mgHits >= 3) {
+            document.getElementById("minigame-overlay").style.display = "none";
+            document.getElementById("app").style.display = "block";
+            gen();
+        } else { moveTarget(); }
+    }
+</script>
+</body>
+</html>
